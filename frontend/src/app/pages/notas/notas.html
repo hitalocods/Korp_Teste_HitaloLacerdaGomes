@@ -1,60 +1,65 @@
 <div class="container">
   <h2>Cadastro de Notas Fiscais</h2>
 
-  <div class="card">
+  <mat-card class="card">
     <div class="form-box">
       <p>A numeração da nota é sequencial e gerada automaticamente.</p>
 
       <div *ngFor="let item of novaNota.itens; let i = index" class="form-box">
-        <select [(ngModel)]="item.produtoId">
-          <option [ngValue]="null">Selecione o produto</option>
-          <option *ngFor="let produto of produtos" [ngValue]="produto.id">
-            {{ produto.codigo }} - {{ produto.descricao }}
-          </option>
-        </select>
+        <mat-form-field>
+          <mat-label>Produto</mat-label>
+          <mat-select [(ngModel)]="item.produtoId">
+            <mat-option [value]="null">Selecione o produto</mat-option>
+            <mat-option *ngFor="let produto of produtos" [value]="produto.id">
+              {{ produto.codigo }} - {{ produto.descricao }}
+            </mat-option>
+          </mat-select>
+        </mat-form-field>
 
-        <input
-          type="number"
-          placeholder="Quantidade"
-          [(ngModel)]="item.quantidade" />
+        <mat-form-field>
+          <mat-label>Quantidade</mat-label>
+          <input matInput type="number" [(ngModel)]="item.quantidade" />
+        </mat-form-field>
 
-        <button type="button" (click)="removerItem(i)" [disabled]="novaNota.itens.length === 1">
+        <button mat-button color="warn" type="button" (click)="removerItem(i)" [disabled]="novaNota.itens.length === 1">
           Remover Item
         </button>
       </div>
 
-      <button type="button" (click)="adicionarItem()">Adicionar Item</button>
+      <button mat-stroked-button type="button" (click)="adicionarItem()">Adicionar Item</button>
 
-      <button type="button" (click)="criar()" [disabled]="loadingCriar">
+      <button mat-raised-button color="primary" type="button" (click)="criar()" [disabled]="loadingCriar">
         {{ loadingCriar ? 'Criando...' : 'Criar Nota' }}
       </button>
     </div>
 
     <div *ngIf="erro" class="erro">{{ erro }}</div>
     <div *ngIf="sucesso" class="sucesso">{{ sucesso }}</div>
-  </div>
+  </mat-card>
 
-  <div class="card">
+  <mat-card class="card">
     <h3>Lista de Notas</h3>
 
     <div *ngIf="notas.length === 0" class="vazio">
       Nenhuma nota cadastrada.
     </div>
 
-    <ul class="lista" *ngIf="notas.length > 0">
-      <li *ngFor="let n of notas">
+    <div class="lista" *ngIf="notas.length > 0">
+      <div class="nota-row" *ngFor="let n of notas">
         <div class="nota-info">
           <strong>Nota {{ n.numero }}</strong>
           <span>Status: {{ n.status }}</span>
         </div>
 
         <button
+          mat-raised-button
+          color="accent"
           type="button"
           (click)="imprimir(n.id)"
           [disabled]="n.status !== 'Aberta' || loadingImprimirId === n.id">
           {{ loadingImprimirId === n.id ? 'Imprimindo...' : 'Imprimir' }}
         </button>
-      </li>
-    </ul>
-  </div>
+      </div>
+    </div>
+  </mat-card>
 </div>

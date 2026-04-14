@@ -1,12 +1,25 @@
 import { Component, OnInit, inject } from '@angular/core';
 import { CommonModule } from '@angular/common';
 import { FormsModule } from '@angular/forms';
+import { MatButtonModule } from '@angular/material/button';
+import { MatCardModule } from '@angular/material/card';
+import { MatFormFieldModule } from '@angular/material/form-field';
+import { MatInputModule } from '@angular/material/input';
+import { MatListModule } from '@angular/material/list';
 import { ApiService } from '../../services/api';
 
 @Component({
   selector: 'app-produtos',
   standalone: true,
-  imports: [CommonModule, FormsModule],
+  imports: [
+    CommonModule,
+    FormsModule,
+    MatButtonModule,
+    MatCardModule,
+    MatFormFieldModule,
+    MatInputModule,
+    MatListModule
+  ],
   templateUrl: './produtos.html',
   styleUrl: './produtos.css'
 })
@@ -17,6 +30,7 @@ export class ProdutosComponent implements OnInit {
   erro = '';
   sucesso = '';
   salvando = false;
+  excluindoId: number | null = null;
 
   novoProduto = {
     codigo: '',
@@ -76,9 +90,33 @@ export class ProdutosComponent implements OnInit {
       },
       error: (err) => {
         this.salvando = false;
-        this.erro = 'Erro ao salvar produto.';
+        this.erro = err?.error?.error || 'Erro ao salvar produto.';
         console.error(err);
       }
     });
   }
+
+  excluir(id: number): void {
+    this.erro = '';
+    this.sucesso = '';
+
+    if (!confirm('Deseja realmente excluir este produto?')) {
+      return;
+    }
+
+    this.excluindoId = id;
+    this.api.excluirProduto(id).subscribe({
+      next: () => {
+        this.excluindoId = null;
+        this.sucesso = 'Produto excluído com sucesso.';
+        this.carregar();
+      },
+      error: (err) => {
+        this.excluindoId = null;
+        this.erro = err?.error?.error || 'Erro ao excluir produto.';
+        console.error(err);
+      }
+    });
+  }
+
 }

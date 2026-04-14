@@ -1,33 +1,52 @@
 <div class="container">
   <h2>Cadastro de Produtos</h2>
 
-  <div class="card">
+  <mat-card class="card">
     <div class="form-box">
-      <input type="text" placeholder="Código" [(ngModel)]="novoProduto.codigo" />
-      <input type="text" placeholder="Descrição" [(ngModel)]="novoProduto.descricao" />
-      <input type="number" placeholder="Saldo" [(ngModel)]="novoProduto.saldo" />
+      <mat-form-field>
+        <mat-label>Código</mat-label>
+        <input matInput type="text" [(ngModel)]="novoProduto.codigo" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Descrição</mat-label>
+        <input matInput type="text" [(ngModel)]="novoProduto.descricao" />
+      </mat-form-field>
+      <mat-form-field>
+        <mat-label>Saldo</mat-label>
+        <input matInput type="number" [(ngModel)]="novoProduto.saldo" />
+      </mat-form-field>
 
-      <button type="button" (click)="salvar()" [disabled]="salvando">
+      <button mat-raised-button color="primary" type="button" (click)="salvar()" [disabled]="salvando">
         {{ salvando ? 'Salvando...' : 'Salvar Produto' }}
       </button>
     </div>
 
     <div *ngIf="erro" class="erro">{{ erro }}</div>
     <div *ngIf="sucesso" class="sucesso">{{ sucesso }}</div>
-  </div>
+  </mat-card>
 
-  <div class="card">
+  <mat-card class="card">
     <h3>Lista de Produtos</h3>
 
     <div *ngIf="produtos.length === 0" class="vazio">
       Nenhum produto cadastrado.
     </div>
 
-    <ul class="lista" *ngIf="produtos.length > 0">
-      <li *ngFor="let p of produtos">
+    <div class="lista" *ngIf="produtos.length > 0">
+      <div class="produto-row" *ngFor="let p of produtos">
         <span><strong>ID {{ p.id }}</strong> | Código {{ p.codigo }} - {{ p.descricao }}</span>
-        <span class="badge">Saldo: {{ p.saldo }}</span>
-      </li>
-    </ul>
-  </div>
+        <div class="actions">
+          <span class="badge">Saldo: {{ p.saldo }}</span>
+          <button
+            mat-stroked-button
+            color="warn"
+            type="button"
+            (click)="excluir(p.id)"
+            [disabled]="excluindoId === p.id">
+            {{ excluindoId === p.id ? 'Excluindo...' : 'Excluir' }}
+          </button>
+        </div>
+      </div>
+    </div>
+  </mat-card>
 </div>

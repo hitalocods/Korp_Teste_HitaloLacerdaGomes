@@ -28,11 +28,25 @@ type NotaFiscal struct {
 	UpdatedAt time.Time  `json:"updatedAt"`
 }
 
+type SequenciaNota struct {
+	ID           uint `json:"id" gorm:"primaryKey"`
+	UltimoNumero int  `json:"ultimoNumero"`
+}
+
 type NotaItem struct {
 	ID          uint `json:"id" gorm:"primaryKey"`
 	NotaFiscalID uint `json:"notaFiscalId"`
 	ProdutoID   uint `json:"produtoId"`
 	Quantidade  int  `json:"quantidade"`
+}
+
+type ImpressaoIdempotente struct {
+	ID          uint      `json:"id" gorm:"primaryKey"`
+	NotaFiscalID uint      `json:"notaFiscalId" gorm:"uniqueIndex:idx_nota_chave"`
+	Chave       string    `json:"chave" gorm:"size:100;uniqueIndex:idx_nota_chave"`
+	StatusCode  int       `json:"statusCode"`
+	Resposta    string    `json:"resposta"`
+	CreatedAt   time.Time `json:"createdAt"`
 }
 
 type criarNotaRequest struct {
@@ -62,7 +76,7 @@ func main() {
 	}
 
 	db = database
-	if err := db.AutoMigrate(&NotaFiscal{}, &NotaItem{}); err != nil {
+	if err := db.AutoMigrate(&NotaFiscal{}, &NotaItem{}, &SequenciaNota{}, &ImpressaoIdempotente{}); err != nil {
 		panic("Erro ao migrar banco: " + err.Error())
 	}
 
@@ -78,7 +92,7 @@ func main() {
 	r.Use(cors.New(cors.Config{
 		AllowAllOrigins: true,
 		AllowMethods:    []string{"GET", "POST", "OPTIONS"},
-		AllowHeaders:    []string{"Origin", "Content-Type", "Accept", "Authorization"},
+		AllowHeaders:    []string{"Origin", "Content-Type", "Accept", "Authorization", "Idempotency-Key"},
 		MaxAge:          12 * time.Hour,
 	}))
 
@@ -157,6 +171,7 @@ func criarNota(c *gin.Context) {
 func imprimirNota(estoque estoqueClient) gin.HandlerFunc {
 	return func(c *gin.Context) {
 		id := c.Param("id")
+		idempotencyKey := c.GetHeader("Idempotency-Key")
 
 		var nota NotaFiscal
 		if err := db.Preload("Itens").First(&nota, id).Error; err != nil {
@@ -164,45 +179,74 @@ func imprimirNota(estoque estoqueClient) gin.HandlerFunc {
 			return
 		}
 
+		if idempotencyKey != "" {
+			var registro ImpressaoIdempotente
+			err := db.Where("nota_fiscal_id = ? AND chave = ?", nota.ID, idempotencyKey).First(&registro).Error
+			if err == nil {
+				c.Data(registro.StatusCode, "application/json", []byte(registro.Resposta))
+				return
+			}
+			if err != gorm.ErrRecordNotFound {
+				c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao validar idempotência"})
+				return
+			}
+		}
+
 		if nota.Status != statusAberta {
-			c.JSON(http.StatusBadRequest, gin.H{"error": "Apenas notas com status Aberta podem ser impressas"})
+			payload := gin.H{"error": "Apenas notas com status Aberta podem ser impressas"}
+			storeIdempotencyResult(nota.ID, idempotencyKey, http.StatusBadRequest, payload)
+			c.JSON(http.StatusBadRequest, payload)
 			return
 		}
 
 		for _, item := range nota.Itens {
 			if err := estoque.baixarProduto(item.ProdutoID, item.Quantidade); err != nil {
-				c.JSON(http.StatusBadGateway, gin.H{
+				payload := gin.H{
 					"error": fmt.Sprintf(
 						"Falha ao baixar estoque do produto %d: %s",
 						item.ProdutoID,
 						err.Error(),
 					),
-				})
+				}
+				storeIdempotencyResult(nota.ID, idempotencyKey, http.StatusBadGateway, payload)
+				c.JSON(http.StatusBadGateway, payload)
 				return
 			}
 		}
 
 		nota.Status = statusFechada
 		if err := db.Save(&nota).Error; err != nil {
-			c.JSON(http.StatusInternalServerError, gin.H{"error": "Erro ao atualizar status da nota"})
+			payload := gin.H{"error": "Erro ao atualizar status da nota"}
+			storeIdempotencyResult(nota.ID, idempotencyKey, http.StatusInternalServerError, payload)
+			c.JSON(http.StatusInternalServerError, payload)
 			return
 		}
 
+		storeIdempotencyResult(nota.ID, idempotencyKey, http.StatusOK, nota)
 		c.JSON(http.StatusOK, nota)
 	}
 }
 
 func proximoNumero(tx *gorm.DB) (int, error) {
-	var ultima NotaFiscal
-	err := tx.Order("numero desc").First(&ultima).Error
+	var seq SequenciaNota
+	err := tx.First(&seq, 1).Error
 	if err != nil {
 		if err == gorm.ErrRecordNotFound {
-			return 1, nil
+			seq = SequenciaNota{ID: 1, UltimoNumero: 0}
+			if createErr := tx.Create(&seq).Error; createErr != nil {
+				return 0, createErr
+			}
+		} else {
+			return 0, err
 		}
+	}
+
+	seq.UltimoNumero++
+	if err := tx.Save(&seq).Error; err != nil {
 		return 0, err
 	}
 
-	return ultima.Numero + 1, nil
+	return seq.UltimoNumero, nil
 }
 
 func (e estoqueClient) baixarProduto(produtoID uint, quantidade int) error {
@@ -236,4 +280,30 @@ func (e estoqueClient) baixarProduto(produtoID uint, quantidade int) error {
 	}
 
 	return nil
+}
+
+func storeIdempotencyResult(notaID uint, key string, statusCode int, payload any) {
+	if key == "" {
+		return
+	}
+
+	raw, err := json.Marshal(payload)
+	if err != nil {
+		return
+	}
+
+	registro := ImpressaoIdempotente{
+		NotaFiscalID: notaID,
+		Chave:       key,
+		StatusCode:  statusCode,
+		Resposta:    string(raw),
+	}
+
+	// Upsert para lidar com repetição da mesma chave.
+	db.Where("nota_fiscal_id = ? AND chave = ?", notaID, key).
+		Assign(ImpressaoIdempotente{
+			StatusCode: statusCode,
+			Resposta:   string(raw),
+		}).
+		FirstOrCreate(&registro)
 }

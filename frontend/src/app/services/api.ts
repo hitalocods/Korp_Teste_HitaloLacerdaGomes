@@ -1,4 +1,4 @@
-import { HttpClient } from '@angular/common/http';
+import { HttpClient, HttpHeaders } from '@angular/common/http';
 import { Injectable } from '@angular/core';
 
 @Injectable({
@@ -18,6 +18,10 @@ export class ApiService {
     return this.http.post(`${this.estoqueUrl}/produtos`, data);
   }
 
+  excluirProduto(id: number) {
+    return this.http.delete(`${this.estoqueUrl}/produtos/${id}`);
+  }
+
   getNotas() {
     return this.http.get(`${this.faturamentoUrl}/notas`);
   }
@@ -27,6 +31,9 @@ export class ApiService {
   }
 
   imprimirNota(id: number) {
-    return this.http.post(`${this.faturamentoUrl}/notas/${id}/imprimir`, {});
+    const headers = new HttpHeaders({
+      'Idempotency-Key': crypto.randomUUID()
+    });
+    return this.http.post(`${this.faturamentoUrl}/notas/${id}/imprimir`, {}, { headers });
   }
 }
