@@ -5,6 +5,18 @@
     <div class="form-section">
       <p class="info-text">A numeração da nota é sequencial e gerada automaticamente.</p>
 
+      <div class="form-group">
+        <label for="cnpj">CNPJ da Empresa</label>
+        <input 
+          id="cnpj"
+          type="text" 
+          class="form-input" 
+          [(ngModel)]="novaNota.cnpj" 
+          placeholder="Digite o CNPJ (ex: 00.000.000/0000-00)"
+          maxlength="18"
+        />
+      </div>
+
       <div *ngFor="let item of novaNota.itens; let i = index" class="item-form">
         <div class="form-group">
           <label [for]="'produto-' + i">Produto</label>
@@ -61,17 +73,47 @@
     <div class="lista" *ngIf="notas.length > 0">
       <div class="nota-item" *ngFor="let n of notas">
         <div class="nota-info">
-          <span class="nota-text">Nota {{ n.numero }}</span>
-          <span class="nota-status">Status: {{ n.status }}</span>
+          <div class="nota-header">
+            <div class="nota-dados">
+              <span class="nota-text">Nota {{ n.numero }}</span>
+              <span class="nota-status">Status: {{ n.status }}</span>
+            </div>
+            <div class="nota-acoes">
+              <button
+                class="expand-button"
+                type="button"
+                (click)="toggleExpandirNota(n.id)"
+                [class.expanded]="isNotaExpandida(n.id)">
+                {{ isNotaExpandida(n.id) ? 'Collapse' : 'Expand' }}
+              </button>
+              <button
+                class="print-button"
+                type="button"
+                (click)="imprimir(n.id)"
+                [disabled]="n.status !== 'Aberta' || loadingImprimirId === n.id">
+                {{ loadingImprimirId === n.id ? 'Imprimindo...' : 'Imprimir' }}
+              </button>
+            </div>
+          </div>
         </div>
 
-        <button
-          class="print-button"
-          type="button"
-          (click)="imprimir(n.id)"
-          [disabled]="n.status !== 'Aberta' || loadingImprimirId === n.id">
-          {{ loadingImprimirId === n.id ? 'Imprimindo...' : 'Imprimir' }}
-        </button>
+        <div class="nota-itens" *ngIf="isNotaExpandida(n.id)">
+          <div class="nota-info-empresa">
+            <h4 class="itens-titulo">Dados da Nota:</h4>
+            <div class="empresa-detalhe">
+              <span class="empresa-label">CNPJ:</span>
+              <span class="empresa-cnpj">{{ n.cnpj || 'Não informado' }}</span>
+            </div>
+          </div>
+          
+          <h4 class="itens-titulo">Itens da Nota:</h4>
+          <div class="itens-lista">
+            <div class="item-detalhe" *ngFor="let item of n.itens">
+              <span class="item-produto">{{ getNomeProduto(item.produtoId) }}</span>
+              <span class="item-quantidade">Qtd: {{ item.quantidade }}</span>
+            </div>
+          </div>
+        </div>
       </div>
     </div>
   </div>

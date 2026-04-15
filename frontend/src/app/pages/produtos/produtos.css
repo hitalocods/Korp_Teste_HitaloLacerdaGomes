@@ -27,6 +27,8 @@
 }
 
 .form-group {
+  display: flex;
+  flex-direction: column;
   margin-bottom: 16px;
 }
 
@@ -46,6 +48,7 @@
   font-size: 14px;
   background-color: #f9fafb;
   transition: border-color 0.2s ease, background-color 0.2s ease;
+  box-sizing: border-box;
 }
 
 .form-input:focus {

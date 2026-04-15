@@ -34,8 +34,11 @@ export class NotasComponent implements OnInit {
   sucesso = '';
   loadingCriar = false;
   loadingImprimirId: number | null = null;
+  
+  notasExpandidas: Set<number> = new Set();
 
   novaNota = {
+    cnpj: '',
     itens: [
       {
         produtoId: null as number | null,
@@ -103,6 +106,7 @@ export class NotasComponent implements OnInit {
     this.loadingCriar = true;
 
     const payload = {
+      cnpj: this.novaNota.cnpj,
       itens: this.novaNota.itens.map((item) => ({
         produtoId: item.produtoId as number,
         quantidade: item.quantidade as number
@@ -114,6 +118,7 @@ export class NotasComponent implements OnInit {
         this.loadingCriar = false;
         this.sucesso = `Nota ${nota.numero} criada com sucesso.`;
         this.novaNota = {
+          cnpj: '',
           itens: [
             {
               produtoId: null,
@@ -148,5 +153,22 @@ export class NotasComponent implements OnInit {
         console.error(err);
       }
     });
+  }
+
+  toggleExpandirNota(notaId: number): void {
+    if (this.notasExpandidas.has(notaId)) {
+      this.notasExpandidas.delete(notaId);
+    } else {
+      this.notasExpandidas.add(notaId);
+    }
+  }
+
+  isNotaExpandida(notaId: number): boolean {
+    return this.notasExpandidas.has(notaId);
+  }
+
+  getNomeProduto(produtoId: number): string {
+    const produto = this.produtos.find(p => p.id === produtoId);
+    return produto ? `${produto.codigo} - ${produto.descricao}` : 'Produto não encontrado';
   }
 }

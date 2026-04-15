@@ -23,6 +23,7 @@ type NotaFiscal struct {
 	ID        uint       `json:"id" gorm:"primaryKey"`
 	Numero    int        `json:"numero"`
 	Status    string     `json:"status"`
+	CNPJ      string     `json:"cnpj"`
 	Itens     []NotaItem `json:"itens" gorm:"constraint:OnDelete:CASCADE"`
 	CreatedAt time.Time  `json:"createdAt"`
 	UpdatedAt time.Time  `json:"updatedAt"`
@@ -50,6 +51,7 @@ type ImpressaoIdempotente struct {
 }
 
 type criarNotaRequest struct {
+	CNPJ  string          `json:"cnpj"`
 	Itens []criarNotaItem `json:"itens"`
 }
 
@@ -149,6 +151,7 @@ func criarNota(c *gin.Context) {
 		nota = NotaFiscal{
 			Numero: nextNumber,
 			Status: statusAberta,
+			CNPJ:   req.CNPJ,
 			Itens:  itens,
 		}
 

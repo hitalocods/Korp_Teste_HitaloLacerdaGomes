@@ -36,7 +36,7 @@
 .item-form {
   display: flex;
   gap: 16px;
-  align-items: end;
+  align-items: flex-end;
   margin-bottom: 16px;
   padding: 16px;
   background: #f9fafb;
@@ -44,12 +44,16 @@
   border: 1px solid #e5e7eb;
 }
 
-.item-form .form-group:first-child {
+.item-form .form-group {
   flex: 1;
+  min-width: 200px;
 }
 
-.item-form .form-group:nth-child(2) {
-  flex: 1;
+.item-form .remove-button {
+  flex-shrink: 0;
+  height: 42px;
+  margin-bottom: 0;
+  white-space: nowrap;
 }
 
 .form-group {
@@ -74,6 +78,7 @@
   font-size: 14px;
   background-color: #f9fafb;
   transition: border-color 0.2s ease, background-color 0.2s ease;
+  box-sizing: border-box;
 }
 
 .form-input:focus,
@@ -240,4 +245,128 @@
   border: 1px solid #e5e7eb;
   text-align: center;
   font-style: italic;
+}
+
+.nota-header {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  width: 100%;
+}
+
+.nota-dados {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+}
+
+.nota-acoes {
+  display: flex;
+  gap: 8px;
+  align-items: center;
+}
+
+.expand-button {
+  padding: 6px 12px;
+  background-color: transparent;
+  color: #6b7280;
+  border: 1px solid #d1d5db;
+  border-radius: 6px;
+  font-size: 11px;
+  font-weight: 500;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.expand-button:hover {
+  background-color: #f3f4f6;
+  color: #374151;
+}
+
+.expand-button.expanded {
+  background-color: #3b82f6;
+  color: white;
+  border-color: #3b82f6;
+}
+
+.expand-button.expanded:hover {
+  background-color: #2563eb;
+}
+
+.nota-itens {
+  margin-top: 16px;
+  padding: 16px;
+  background-color: #f9fafb;
+  border-radius: 6px;
+  border: 1px solid #e5e7eb;
+}
+
+.nota-info-empresa {
+  margin-bottom: 20px;
+  padding-bottom: 16px;
+  border-bottom: 1px solid #e5e7eb;
+}
+
+.empresa-detalhe {
+  display: flex;
+  align-items: center;
+  gap: 12px;
+  padding: 8px 12px;
+  background-color: white;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+}
+
+.empresa-label {
+  font-size: 13px;
+  color: #6b7280;
+  font-weight: 600;
+}
+
+.empresa-cnpj {
+  font-size: 14px;
+  color: #374151;
+  font-weight: 500;
+  font-family: 'Courier New', monospace;
+  background-color: #f3f4f6;
+  padding: 4px 8px;
+  border-radius: 4px;
+}
+
+.itens-titulo {
+  margin: 0 0 12px 0;
+  font-size: 14px;
+  font-weight: 600;
+  color: #374151;
+}
+
+.itens-lista {
+  display: flex;
+  flex-direction: column;
+  gap: 8px;
+}
+
+.item-detalhe {
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  padding: 8px 12px;
+  background-color: white;
+  border-radius: 4px;
+  border: 1px solid #e5e7eb;
+}
+
+.item-produto {
+  font-size: 13px;
+  color: #374151;
+  font-weight: 500;
+}
+
+.item-quantidade {
+  font-size: 12px;
+  color: #6b7280;
+  font-weight: 600;
+  background-color: #f3f4f6;
+  padding: 4px 8px;
+  border-radius: 4px;
 }

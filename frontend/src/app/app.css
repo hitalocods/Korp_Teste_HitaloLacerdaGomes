@@ -12,7 +12,7 @@
 }
 
 .header {
-  background: #1f2937;
+  background: #1e40af;
   padding: 0;
   box-shadow: 0 2px 4px rgba(0, 0, 0, 0.1);
 }
@@ -23,7 +23,7 @@
 }
 
 .tab {
-  color: #9ca3af;
+  color: #ffffff;
   text-decoration: none;
   font-weight: 600;
   font-size: 14px;
@@ -34,14 +34,13 @@
 }
 
 .tab:hover {
-  color: #e5e7eb;
-  background: rgba(255, 255, 255, 0.05);
+  background: rgba(255, 255, 255, 0.1);
 }
 
 .tab.active {
   color: #ffffff;
+  background: #dc2626;
   border-bottom: 3px solid #dc2626;
-  background: rgba(220, 38, 38, 0.1);
 }
 
 .main-content {
