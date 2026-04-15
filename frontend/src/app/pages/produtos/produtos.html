@@ -1,0 +1,75 @@
+<div class="produtos-container">
+  <div class="cadastro-section">
+    <h2 class="section-title">Cadastro de Produtos</h2>
+    
+    <div class="form-section">
+      <div class="form-group">
+        <label for="codigo">Código</label>
+        <input 
+          id="codigo"
+          type="text" 
+          class="form-input" 
+          [(ngModel)]="novoProduto.codigo" 
+          placeholder="Digite o código"
+        />
+      </div>
+      
+      <div class="form-group">
+        <label for="descricao">Descrição</label>
+        <input 
+          id="descricao"
+          type="text" 
+          class="form-input" 
+          [(ngModel)]="novoProduto.descricao" 
+          placeholder="Digite a descrição"
+        />
+      </div>
+      
+      <div class="form-group">
+        <label for="saldo">Saldo</label>
+        <input 
+          id="saldo"
+          type="number" 
+          class="form-input" 
+          [(ngModel)]="novoProduto.saldo" 
+          placeholder="Digite o saldo"
+        />
+      </div>
+
+      <button 
+        class="save-button" 
+        type="button" 
+        (click)="salvar()" 
+        [disabled]="salvando">
+        {{ salvando ? 'Salvando...' : 'Salvar Produto' }}
+      </button>
+    </div>
+
+    <div *ngIf="erro" class="erro">{{ erro }}</div>
+    <div *ngIf="sucesso" class="sucesso">{{ sucesso }}</div>
+  </div>
+
+  <div class="lista-section">
+    <h3 class="section-title">Lista de Produtos</h3>
+
+    <div *ngIf="produtos.length === 0" class="vazio">
+      Nenhum produto cadastrado.
+    </div>
+
+    <div class="lista" *ngIf="produtos.length > 0">
+      <div class="produto-item" *ngFor="let p of produtos">
+        <div class="produto-info">
+          <span class="produto-text">ID {{ p.id }} | Código {{ p.codigo }} - {{ p.descricao }}</span>
+          <span class="saldo-badge">Saldo: {{ p.saldo }}</span>
+        </div>
+        <button
+          class="delete-button"
+          type="button"
+          (click)="excluir(p.id)"
+          [disabled]="excluindoId === p.id">
+          {{ excluindoId === p.id ? 'Excluindo...' : 'Excluir' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>

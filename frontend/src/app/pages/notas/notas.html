@@ -1,0 +1,78 @@
+<div class="notas-container">
+  <div class="cadastro-section">
+    <h2 class="section-title">Cadastro de Notas Fiscais</h2>
+    
+    <div class="form-section">
+      <p class="info-text">A numeração da nota é sequencial e gerada automaticamente.</p>
+
+      <div *ngFor="let item of novaNota.itens; let i = index" class="item-form">
+        <div class="form-group">
+          <label [for]="'produto-' + i">Produto</label>
+          <select [id]="'produto-' + i" class="form-select" [(ngModel)]="item.produtoId">
+            <option [ngValue]="null">Selecione o produto</option>
+            <option *ngFor="let produto of produtos" [ngValue]="produto.id">
+              {{ produto.codigo }} - {{ produto.descricao }}
+            </option>
+          </select>
+        </div>
+
+        <div class="form-group">
+          <label [for]="'quantidade-' + i">Quantidade</label>
+          <input 
+            [id]="'quantidade-' + i"
+            type="number" 
+            class="form-input" 
+            [(ngModel)]="item.quantidade" 
+            placeholder="Digite a quantidade"
+          />
+        </div>
+
+        <button 
+          class="remove-button" 
+          type="button" 
+          (click)="removerItem(i)" 
+          [disabled]="novaNota.itens.length === 1">
+          Remover Item
+        </button>
+      </div>
+
+      <button class="add-button" type="button" (click)="adicionarItem()">Adicionar Item</button>
+
+      <button 
+        class="save-button" 
+        type="button" 
+        (click)="criar()" 
+        [disabled]="loadingCriar">
+        {{ loadingCriar ? 'Criando...' : 'Criar Nota' }}
+      </button>
+    </div>
+
+    <div *ngIf="erro" class="erro">{{ erro }}</div>
+    <div *ngIf="sucesso" class="sucesso">{{ sucesso }}</div>
+  </div>
+
+  <div class="lista-section">
+    <h3 class="section-title">Lista de Notas</h3>
+
+    <div *ngIf="notas.length === 0" class="vazio">
+      Nenhuma nota cadastrada.
+    </div>
+
+    <div class="lista" *ngIf="notas.length > 0">
+      <div class="nota-item" *ngFor="let n of notas">
+        <div class="nota-info">
+          <span class="nota-text">Nota {{ n.numero }}</span>
+          <span class="nota-status">Status: {{ n.status }}</span>
+        </div>
+
+        <button
+          class="print-button"
+          type="button"
+          (click)="imprimir(n.id)"
+          [disabled]="n.status !== 'Aberta' || loadingImprimirId === n.id">
+          {{ loadingImprimirId === n.id ? 'Imprimindo...' : 'Imprimir' }}
+        </button>
+      </div>
+    </div>
+  </div>
+</div>
